@@ -10,5 +10,24 @@
         "markdownlint-cli2": "^0.24.2",
         "prettier": "^3.10.2",
         "prettier-plugin-markdown-compact-tables": "^1.0.0"
-    }
+    },
+    "type": "module",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "test": "node --test"
+    },
+    "main": "./src/node.js",
+    "license": "GPL-3.0-only",
+    "exports": {
+        "browser": "./index.js",
+        "node": "./src/node.js",
+        "default": "./index.js"
+    },
+    "files": [
+        "index.js",
+        "src/"
+    ],
+    "description": "Headless Node.js port of Freetime Core"
 }
