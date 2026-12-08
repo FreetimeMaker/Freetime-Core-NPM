@@ -91,3 +91,36 @@ Call `registerFreetimeComponents()` in the browser or Electron renderer and use:
 ```
 
 The theme defaults to glass only for floating navigation; use `solid-navigation` on the theme or `solid` on individual navigation elements for the Material fallback. The `glass` attribute on a surface opts in separately. These components are web counterparts, not a complete reproduction of every Compose template, screen or native system integration.
+
+## Electron desktop update checks
+
+Use the updater from the Electron main process. It defaults to `process.platform`, `process.arch` and the `stable` channel. Host an HTTPS manifest for each platform and architecture you ship, including Windows, macOS and Linux.
+
+```js
+import { app } from 'electron'
+import { ElectronManifestReleaseSource, ElectronUpdater } from 'freetime-core'
+
+const source = new ElectronManifestReleaseSource(
+    'https://example.org/releases/'
+)
+const result = await new ElectronUpdater(source).check({
+    appId: 'example',
+    installedVersion: app.getVersion(),
+})
+```
+
+For macOS ARM64, this reads `stable/darwin/arm64.json`:
+
+```json
+{
+    "appId": "example",
+    "platform": "darwin",
+    "arch": "arm64",
+    "channel": "stable",
+    "version": "2.1.0"
+}
+```
+
+The manifest must match the requested app, platform, architecture and channel. There is no fallback to another target. This is a metadata check, not a replacement for an installer or Electron's native update delivery. Android update checks remain separate.
+
+`createEmbeddedPanel(url, options)` returns a sandboxed `iframe` in browsers and Electron renderers. Scripts are off by default. The exact-host allowlist checks only the initial URL, not redirects or subsequent navigations inside the frame. Sites may refuse framing.

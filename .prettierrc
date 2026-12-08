@@ -3,5 +3,5 @@
     tabWidth: 4,
     semi: false,
     singleQuote: true,
-    plugins: [prettier-plugin-markdown-compact-tables],
+    plugins: [prettier-plugin-markdown-compact-tables, prettier-plugin-yaml],
 }
