@@ -1,6 +1,6 @@
 # Freetime Core for JavaScript
 
-Cross-platform JavaScript port of [Freetime Core](https://github.com/FreetimeMaker/Freetime-Core), based on upstream SDK 4.1.0 ([source revision](https://github.com/FreetimeMaker/Freetime-Core/tree/b97382d07475c4a35bf4a40c4ee7c5223f855c6b)). Uses ES modules with no runtime dependencies. The Node.js entry point requires Node.js 22 or newer.
+Cross-platform JavaScript port of [Freetime Core](https://github.com/FreetimeMaker/Freetime-Core), based on upstream SDK 4.2.0 ([source revision](https://github.com/FreetimeMaker/Freetime-Core/tree/09ed762aad52205e4260159fc71c369584004cd9)). Uses ES modules with no runtime dependencies. The Node.js entry point requires Node.js 22 or newer.
 
 ## Usage
 
@@ -124,3 +124,9 @@ For macOS ARM64, this reads `stable/darwin/arm64.json`:
 The manifest must match the requested app, platform, architecture and channel. There is no fallback to another target. This is a metadata check, not a replacement for an installer or Electron's native update delivery. Android update checks remain separate.
 
 `createEmbeddedPanel(url, options)` returns a sandboxed `iframe` in browsers and Electron renderers. Scripts are off by default. The exact-host allowlist checks only the initial URL, not redirects or subsequent navigations inside the frame. Sites may refuse framing.
+
+### Shared status, adaptive navigation and browser views
+
+After `registerFreetimeComponents()`, use `<freetime-status status="Offline">` (also `Loading`, `Empty` and `Error`) with host-owned default text and optional `title` and `action` slots. Set `freetime-adaptive-navigation.destinations` to an array of `{ id, label }` and use its `selected-id` attribute. Handle `destination-select` to navigate and update the selected ID. The layout switches at 600 and 840 CSS pixels without remounting the slotted content.
+
+`createBrowserView(url, options)` returns `{ element, retry, dispose }`, with loading state, retry, timeouts and an external link. Call `dispose()` when removing the view. The default sandboxed iframe cannot observe cross-origin HTTP failures, progress, history or renderer crashes reliably. Desktop hosts can supply a synchronous `mount(container, url, { loaded, failed, progress })` adapter that returns a cleanup function and reports native events. Native history and renderer recovery belong to that host adapter.

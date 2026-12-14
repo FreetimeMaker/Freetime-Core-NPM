@@ -1,6 +1,6 @@
 export const FreetimeCore = Object.freeze({
     SDK_NAME: 'Freetime Core',
-    SDK_VERSION: '4.1.0',
+    SDK_VERSION: '4.2.0',
 })
 export const FreetimeResult = Object.freeze({
     success: (value) => ({ type: 'success', value }),

@@ -1,4 +1,7 @@
-import { fetchNotificationEntries } from './notification-sources.js'
+import {
+    fetchNotificationEntries,
+    fetchDeveloperBlogMessage,
+} from './notification-sources.js'
 
 export const NotificationCategory = Object.freeze({
     UPDATES: 'UPDATES',
@@ -102,6 +105,9 @@ export class FreetimeNotifications {
         store = new Map(),
         poster,
         fetchEntries = fetchNotificationEntries,
+        fetchBlogMessage = fetchEntries === fetchNotificationEntries
+            ? fetchDeveloperBlogMessage
+            : undefined,
         intervalMs = 360 * 60_000,
         notifyOnFirstCheck = false,
         enabledCategories = Object.values(NotificationCategory),
@@ -141,6 +147,7 @@ export class FreetimeNotifications {
             store,
             poster,
             fetchEntries,
+            fetchBlogMessage,
             intervalMs,
             notifyOnFirstCheck,
             enabled: new Set(enabledCategories),
@@ -191,6 +198,7 @@ export class FreetimeNotifications {
             store,
             poster,
             fetchEntries,
+            fetchBlogMessage,
             enabled,
             notifyOnFirstCheck,
             installedVersionName,
@@ -211,7 +219,14 @@ export class FreetimeNotifications {
                     : [source.type === 'fdroid' ? UPDATES : DEVELOPER_MESSAGES]
             if (!categories.some((category) => enabled.has(category))) continue
             try {
-                const entries = await fetchEntries(source)
+                const ids = new Set()
+                const entries = (await fetchEntries(source)).filter(
+                    ({ id }) => {
+                        if (ids.has(id)) return false
+                        ids.add(id)
+                        return true
+                    }
+                )
                 result.checkedSources++
                 for (const category of categories) {
                     if (!enabled.has(category)) continue
@@ -227,14 +242,18 @@ export class FreetimeNotifications {
                     for (const entry of entries) {
                         if (seen.has(entry.id)) continue
                         if (
-                            category === UPDATES &&
-                            !(entry.versionCode != null
-                                ? Number.isSafeInteger(installedVersionCode) &&
-                                  entry.versionCode > installedVersionCode
-                                : compareReleaseVersions(
-                                      entry.versionName,
-                                      installedVersionName
-                                  ) > 0)
+                            ((category === UPDATES ||
+                                category === CHANGELOGS) &&
+                                !(entry.versionCode != null
+                                    ? Number.isSafeInteger(
+                                          installedVersionCode
+                                      ) &&
+                                      entry.versionCode > installedVersionCode
+                                    : compareReleaseVersions(
+                                          entry.versionName,
+                                          installedVersionName
+                                      ) > 0)) ||
+                            (category === CHANGELOGS && !entry.body?.trim())
                         ) {
                             seen.add(entry.id)
                             continue
@@ -246,6 +265,23 @@ export class FreetimeNotifications {
                                 maxNotificationsPerCheck
                         )
                             break
+                        let message = entry
+                        if (
+                            category === DEVELOPER_MESSAGES &&
+                            fetchBlogMessage
+                        ) {
+                            try {
+                                message = await fetchBlogMessage(source, entry)
+                            } catch {
+                                result.failures[source.id] =
+                                    'Full blog text unavailable; delivered the post headline instead'
+                                message = {
+                                    ...entry,
+                                    body: "Open the post to read the developer's message.",
+                                }
+                            }
+                        }
+                        if (!enabled.has(category)) break
                         if (
                             await poster.post({
                                 key: JSON.stringify([
@@ -255,7 +291,7 @@ export class FreetimeNotifications {
                                 ]),
                                 category,
                                 sourceId: source.id,
-                                entry,
+                                entry: message,
                             })
                         ) {
                             seen.add(entry.id)

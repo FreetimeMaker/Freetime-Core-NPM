@@ -105,7 +105,13 @@ test('polling baselines silently, coalesces checks and remembers delivered IDs a
         },
         fetchEntries: () => {
             fetches++
-            return [{ id: String(version), versionName: `v${version}.0` }]
+            return [
+                {
+                    id: String(version),
+                    versionName: `v${version}.0`,
+                    body: 'Release notes',
+                },
+            ]
         },
     }
     const notifications = new FreetimeNotifications(config)

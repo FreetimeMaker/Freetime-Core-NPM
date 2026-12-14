@@ -50,3 +50,27 @@ export function resolveTheme({
         floatingBottomNavigationGlassEnabled,
     }
 }
+
+export const DesignNavigationType = Object.freeze({
+    BottomBar: 'BottomBar',
+    Rail: 'Rail',
+    Drawer: 'Drawer',
+})
+
+export function designNavigationType(windowWidth) {
+    if (!Number.isFinite(windowWidth) || windowWidth < 0)
+        throw new TypeError('Expected a non-negative viewport width')
+    if (windowWidth < 600) return DesignNavigationType.BottomBar
+    if (windowWidth < 840) return DesignNavigationType.Rail
+    return DesignNavigationType.Drawer
+}
+
+export function designNavigationSelectedIndex(destinationIds, selectedId) {
+    if (
+        destinationIds.some((id) => typeof id !== 'string' || !id.trim()) ||
+        new Set(destinationIds).size !== destinationIds.length
+    ) {
+        throw new TypeError('Destination IDs must be non-blank and unique')
+    }
+    return destinationIds.indexOf(selectedId)
+}

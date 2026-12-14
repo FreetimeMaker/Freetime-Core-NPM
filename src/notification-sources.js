@@ -160,6 +160,34 @@ export async function fetchNotificationEntries(
         default:
             throw new TypeError('Unknown notification source type')
     }
+    return parse(await fetchSourceJson(url, { fetchImpl, signal }), source)
+}
+
+export async function fetchDeveloperBlogMessage(
+    source,
+    entry,
+    { fetch: fetchImpl = globalThis.fetch, signal } = {}
+) {
+    const slug = requiredText(entry.id)
+    if (slug === '.' || slug === '..')
+        throw new TypeError('Invalid blog post slug')
+    const url = httpsUrl(
+        source.apiUrl ?? 'https://api.free-time.me/v2/blog/posts'
+    )
+    url.pathname = `${url.pathname.replace(/\/+$/, '')}/${encodeURIComponent(slug)}`
+    url.search = ''
+    url.hash = ''
+    const post = await fetchSourceJson(url, { fetchImpl, signal })
+    if (typeof post?.markdown !== 'string')
+        throw new TypeError('Missing blog message text')
+    return {
+        ...entry,
+        title: post.title == null ? entry.title : requiredText(post.title),
+        body: post.markdown.slice(0, 8000),
+    }
+}
+
+async function fetchSourceJson(url, { fetchImpl, signal }) {
     const timeout = AbortSignal.timeout(20_000)
     const response = await fetchImpl(httpsUrl(url).href, {
         headers: { Accept: 'application/json' },
@@ -170,5 +198,5 @@ export async function fetchNotificationEntries(
         await response.body?.cancel()
         throw new Error(`Notification source returned HTTP ${response.status}`)
     }
-    return parse(await response.json(), source)
+    return response.json()
 }

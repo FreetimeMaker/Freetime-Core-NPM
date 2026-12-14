@@ -1,3 +1,4 @@
+import { registerAdaptiveComponents } from './adaptive-components.js'
 import { resolveTheme } from './design.js'
 
 const themeStyle = `
@@ -64,6 +65,7 @@ export function registerFreetimeComponents(window = globalThis.window) {
     if (!window?.customElements)
         throw new Error('Web Components require a DOM window')
     const { customElements, HTMLElement } = window
+    registerAdaptiveComponents(window)
     class FreetimeTheme extends HTMLElement {
         static observedAttributes = [
             'mode',
