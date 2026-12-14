@@ -1,6 +1,6 @@
 {
     "name": "freetime-core",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "allowScripts": {
         "lefthook": true
     },
@@ -28,7 +28,8 @@
     },
     "files": [
         "index.js",
-        "src/"
+        "src/",
+        "CHANGELOG.md"
     ],
     "description": "Headless Node.js port of Freetime Core"
 }
