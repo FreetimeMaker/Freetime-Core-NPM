@@ -10,7 +10,6 @@ import {
     FreetimeBrowser,
     FreetimePreferences,
     FreetimeWarnState,
-    LumaGames,
     LumaStoreClient,
     LumaStoreHttpException,
     LumaUpdater,
@@ -164,10 +163,4 @@ test('warning acknowledgement is version-scoped and wallet payloads default to a
     const wallet = DonationTarget.wallet('Bitcoin', ' BTC ', 'example')
     assert.equal(wallet.qrPayload, 'example')
     assert.equal(walletUriString(wallet), 'bitcoin:example')
-})
-
-test('games delegates game scoping to the host backend', () => {
-    const games = new LumaGames({ forGame: (id) => ({ id }) })
-    assert.deepEqual(games.forGame('game-1'), { id: 'game-1' })
-    assert.throws(() => games.forGame(' '), TypeError)
 })

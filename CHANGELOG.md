@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+### Removed
+
+- Removed the Luma Games module and its public exports. The Luma Store and updaters are unchanged.
+
 ## 1.1.0
 
 This release aligns the JavaScript SDK with the shared features introduced in Freetime Core 4.2.0. The npm package and upstream SDK use separate version numbers.

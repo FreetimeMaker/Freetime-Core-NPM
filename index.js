@@ -1,7 +1,6 @@
 export * from './src/core.js'
 export * from './src/host.js'
 export * from './src/store.js'
-export * from './src/games.js'
 export * from './src/design.js'
 export * from './src/notification-sources.js'
 export * from './src/notifications.js'

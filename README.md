@@ -36,7 +36,6 @@ For browser persistence, pass `webPreferencesStorage(window.localStorage)` as th
 - **Browser:** validates URLs and routes them with `FreetimeBrowser.open(url, options, openInApp)`. Supply `options.openExternal` for external browsing; the library does not spawn a browser. Adapters may be asynchronous and should throw on failure; the browser returns a `FreetimeResult`.
 - **Donations:** link and wallet objects, wallet URIs and QR payloads. The host handles clipboard access, wallet launching and QR encoding.
 - **FreetimeWarn:** warning visibility and acknowledgement. Supply a shared `Map` or a synchronous adapter with `get`, `set` and `delete` to share acknowledgements between instances. The default is per-instance memory.
-- **Games:** `LumaGames` delegates to the host's `forGame(gameId)` backend. Authentication, player scoping and service operations belong to that backend.
 
 - **Notification sources:** `fetchNotificationEntries` reads and normalizes GitHub releases, F-Droid package versions and developer blog feeds. Configure the source with `type: 'github'`, `'fdroid'` or `'developerBlog'`.
 

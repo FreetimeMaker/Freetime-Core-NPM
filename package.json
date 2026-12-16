@@ -1,6 +1,6 @@
 {
     "name": "freetime-core",
-    "version": "1.1.0",
+    "version": "2.0.0",
     "allowScripts": {
         "lefthook": true
     },
@@ -10,7 +10,7 @@
         "markdownlint-cli2": "^0.24.2",
         "prettier": "^3.10.3",
         "prettier-plugin-markdown-compact-tables": "^1.0.1",
-        "prettier-plugin-yaml": "^1.4.1"
+        "prettier-plugin-yaml": "^1.4.2"
     },
     "type": "module",
     "engines": {

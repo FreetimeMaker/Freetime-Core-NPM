@@ -6,7 +6,6 @@ export const FreetimeModule = Object.freeze({
     Design: 'design',
     Donations: 'donations',
     FreetimeWarn: 'freetime-warn',
-    Games: 'games',
     Notifications: 'notifications',
     Store: 'store',
     Updater: 'updater',
